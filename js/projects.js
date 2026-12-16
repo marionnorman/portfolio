@@ -3,7 +3,9 @@
 //  Para agregar, quitar o cambiar un proyecto, edita esta lista.
 //  - cover: imagen de portada (la que se ve en la grilla)
 //  - images: imágenes que se ven al abrir el proyecto
-//  - color: color de acento del proyecto (se usa en el hover)
+//  - section: "Producto" (casos de estudio) o "Playground" (gráfica, motion, cine)
+//  - role / tools: tu rol y las herramientas (si lo dejas vacío, no se muestra)
+//  - color: color del clip en la línea de tiempo
 // ============================================================
 
 const CDN = "https://mir-s3-cdn-cf.behance.net";
@@ -11,6 +13,9 @@ const CDN = "https://mir-s3-cdn-cf.behance.net";
 window.PROJECTS = [
   {
     id: "carelinx",
+    section: "Producto", // "Producto" o "Playground"
+    role: "Diseño UX/UI",
+    tools: "",
     title: "Carelinx",
     year: "2022",
     tags: ["UX/UI", "Mobile", "Design Challenge"],
@@ -23,6 +28,9 @@ window.PROJECTS = [
   },
   {
     id: "saqui",
+    section: "Producto", // "Producto" o "Playground"
+    role: "Diseño UX/UI",
+    tools: "",
     title: "Saqui",
     year: "2021",
     tags: ["UX/UI", "Mobile App"],
@@ -35,6 +43,9 @@ window.PROJECTS = [
   },
   {
     id: "baart",
+    section: "Producto", // "Producto" o "Playground"
+    role: "Diseño UX/UI",
+    tools: "",
     title: "baART",
     year: "2021",
     tags: ["UX/UI", "Mobile App"],
@@ -47,6 +58,9 @@ window.PROJECTS = [
   },
   {
     id: "asistente-contable",
+    section: "Producto", // "Producto" o "Playground"
+    role: "Diseño UX/UI",
+    tools: "Figma, Adobe XD, Sketch, Illustrator",
     title: "Asistente Contable",
     year: "2022",
     tags: ["Web App", "UX/UI", "Tesis"],
@@ -59,6 +73,9 @@ window.PROJECTS = [
   },
   {
     id: "festival-rec",
+    section: "Playground", // "Producto" o "Playground"
+    role: "Branding y motion",
+    tools: "",
     title: "Festival Rec 2017",
     year: "2017",
     tags: ["Branding", "Motion", "Drippin' studio"],
@@ -82,6 +99,9 @@ window.PROJECTS = [
   },
   {
     id: "lottie-logo",
+    section: "Playground", // "Producto" o "Playground"
+    role: "Motion",
+    tools: "After Effects, Lottie",
     title: "Logo animado / Lottie",
     year: "2021",
     tags: ["Motion", "After Effects", "Lottie"],

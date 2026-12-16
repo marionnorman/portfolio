@@ -4,135 +4,212 @@
 // ============================================================
 
 const projects = window.PROJECTS || [];
+const N = projects.length;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const categoryOf = (p) => p.tags.join(" / ");
-const pad2 = (n) => String(n).padStart(2, "0");
+const pad2 = (n) => String(Math.floor(n)).padStart(2, "0");
+const sceneOf = (i) => `ESC ${pad2(i + 1)}`;
+const trackOf = (p) => (p.section === "Playground" ? "V2" : "V1");
+
+// Convierte segundos en timecode de cine (24 fotogramas por segundo)
+function timecode(seconds) {
+  const s = Math.max(0, seconds);
+  const f = Math.floor((s % 1) * 24);
+  return `${pad2(s / 3600)}:${pad2((s / 60) % 60)}:${pad2(s % 60)}:${pad2(f)}`;
+}
 
 // ------------------------------------------------------------
-//  Pantalla de carga: cuenta hasta 100% mientras cargan las portadas
+//  Carga: timecode corriendo mientras se cargan las portadas
 // ------------------------------------------------------------
-const loaderNum = document.getElementById("loader-num");
+const loaderTc = document.getElementById("loader-tc");
+const loaderBar = document.getElementById("loader-bar");
 let loaded = 0, shown = 0;
 projects.forEach((p) => {
   const img = new Image();
   img.onload = img.onerror = () => loaded++;
   img.src = p.cover;
 });
-const startedAt = performance.now();
+const t0 = performance.now();
 (function countUp() {
-  const real = projects.length ? loaded / projects.length : 1;
-  const timeCap = Math.min(1, (performance.now() - startedAt) / 900); // al menos ~1 segundo
-  const timeout = performance.now() - startedAt > 5000;               // nunca más de 5 s
-  const goal = timeout ? 1 : Math.min(real, timeCap);
-  shown += (goal - shown) * 0.12 + 0.002;
-  shown = Math.min(shown, goal);
-  loaderNum.textContent = `${Math.round(shown * 100)}%`;
-  if (shown >= 0.999) setTimeout(() => document.body.classList.remove("is-loading"), 250);
+  const elapsed = performance.now() - t0;
+  const real = N ? loaded / N : 1;
+  const goal = elapsed > 5000 ? 1 : Math.min(real, elapsed / 1100);
+  shown = Math.min(goal, shown + (goal - shown) * 0.15 + 0.003);
+  loaderTc.textContent = timecode(shown * 10);
+  loaderBar.style.width = `${shown * 100}%`;
+  if (shown >= 0.999) setTimeout(() => document.body.classList.remove("is-loading"), 200);
   else requestAnimationFrame(countUp);
 })();
 
 // ------------------------------------------------------------
-//  Etiqueta que sigue al mouse
+//  Etiqueta junto al cursor
 // ------------------------------------------------------------
-const label = document.querySelector(".cursor-label");
-let mouseX = 0, mouseY = 0;
+const tag = document.querySelector(".cursor-tag");
+const shotPreview = document.querySelector(".shot-preview");
 window.addEventListener("mousemove", (e) => {
-  mouseX = e.clientX; mouseY = e.clientY;
-  label.style.transform = `translate(${mouseX + 14}px, ${mouseY + 14}px)`;
+  tag.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 16}px)`;
+  shotPreview.style.left = `${e.clientX + 170}px`;
+  shotPreview.style.top = `${e.clientY}px`;
 });
-const showLabel = (text) => { label.textContent = text; label.classList.add("on"); };
-const hideLabel = () => label.classList.remove("on");
+const showTag = (t) => { tag.textContent = t; tag.classList.add("on"); };
+const hideTag = () => tag.classList.remove("on");
 
 // ------------------------------------------------------------
-//  OVERVIEW: pila 3D de tarjetas que se recorre con el scroll
+//  TRABAJO: línea de tiempo + monitor
 // ------------------------------------------------------------
-const stage = document.getElementById("stage");
-// Repetimos los proyectos para que la pila se vea llena y sea infinita
-const copies = Math.max(2, Math.ceil(12 / Math.max(projects.length, 1)));
-const deck = Array.from({ length: projects.length * copies }, (_, i) => i % projects.length);
-const M = deck.length;
+const viewport = document.getElementById("tl-viewport");
+const track = document.getElementById("tl-track");
+const ruler = document.getElementById("tl-ruler");
+const playheadTc = document.getElementById("playhead-tc");
+const monitor = document.getElementById("monitor");
+const monImgs = [...document.querySelectorAll(".monitor-img")];
 
-const cards = deck.map((pi) => {
-  const p = projects[pi];
-  const el = document.createElement("a");
-  el.className = "card";
-  el.href = `#/p/${p.id}`;
-  el.setAttribute("aria-label", p.title);
-  el.innerHTML = `<div class="card-inner"><img src="${p.cover}" alt="" draggable="false" /></div>`;
-  el.addEventListener("mouseenter", () => { stage.classList.add("hovering"); showLabel(`${p.title} — ${p.year}`); });
-  el.addEventListener("mouseleave", () => { stage.classList.remove("hovering"); hideLabel(); });
-  stage.appendChild(el);
+const clipW = () => (window.innerWidth <= 640 ? 170 : 240);
+const GAP = 20;
+const step = () => clipW() + GAP;
+
+const clips = projects.map((p, k) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = `clip ${trackOf(p).toLowerCase()}`;
+  el.innerHTML = `
+    <span class="clip-thumbs">${`<img src="${p.cover}" alt="" draggable="false" />`.repeat(3)}</span>
+    <span class="clip-name">${pad2(k + 1)} · ${p.title}</span>`;
+  el.addEventListener("click", () => { if (!dragMoved) target = k; });
+  track.appendChild(el);
   return el;
 });
 
-let pos = 0, target = 0;
-const isMobile = () => window.innerWidth <= 760;
+// Regla con marcas de tiempo
+for (let x = 0; x <= 6000; x += 100) {
+  const s = document.createElement("span");
+  s.style.left = `${x}px`;
+  s.textContent = `00:${pad2(x / 100 * 2)}`;
+  ruler.appendChild(s);
+}
 
-function layout() {
-  const vw = window.innerWidth / 100, vh = window.innerHeight / 100;
-  const stepX = isMobile() ? 5 * vw : 6.2 * vw;
-  const stepY = isMobile() ? 6 * vh : 6.5 * vh;
-  const stepZ = isMobile() ? 70 : 110;
-  cards.forEach((el, k) => {
-    // d = distancia de esta tarjeta al frente de la pila (0 = adelante)
-    const d = (((k - pos) % M) + M) % M - 1;
-    const x = d * stepX - 2.6 * stepX;
-    const y = -d * stepY + 2.4 * stepY;
-    const z = -d * stepZ;
-    let opacity = 1;
-    if (d < 0) opacity = 1 + d;              // la de adelante se va
-    if (d > M - 3) opacity = Math.max(0, M - 2 - d); // la del fondo aparece
-    el.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(38deg)`;
-    el.style.opacity = opacity;
-    el.style.zIndex = String(1000 - Math.round(d * 10));
-    el.style.setProperty("--veil", Math.min(0.55, Math.max(0, d) * 0.055).toFixed(3));
-    el.style.pointerEvents = opacity < 0.5 ? "none" : "";
+let pos = 0, target = 0, active = -1, front = 0;
+
+function placeClips() {
+  clips.forEach((el, k) => {
+    el.style.left = `${k * step()}px`;
+    el.style.width = `${clipW()}px`;
   });
 }
+placeClips();
+window.addEventListener("resize", placeClips);
 
-function animate() {
-  pos += (target - pos) * (reducedMotion ? 1 : 0.08);
-  layout();
-  requestAnimationFrame(animate);
+function setActive(i) {
+  if (i === active) return;
+  const first = active === -1;
+  active = i;
+  const p = projects[i];
+  clips.forEach((el, k) => el.classList.toggle("active", k === i));
+
+  // Monitor: fundido entre dos imágenes
+  const next = monImgs[1 - front], prev = monImgs[front];
+  next.src = p.cover;
+  next.classList.remove("hidden");
+  prev.classList.add("hidden");
+  front = 1 - front;
+  if (first) prev.classList.add("hidden");
+  monitor.href = `#/p/${p.id}`;
+  document.getElementById("hud-scene").textContent = `${sceneOf(i)} · ${p.title}`;
+  document.getElementById("hud-section").textContent = `${trackOf(p)} · ${p.section || "Producto"}`;
+
+  // Ficha
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+  };
+  set("slate-title", p.title);
+  set("slate-summary", p.summary);
+  set("slate-year", p.year);
+  set("slate-tags", p.tags.join(" / "));
+  document.getElementById("slate-open").href = `#/p/${p.id}`;
 }
-animate();
 
+const clamp = (v) => Math.max(0, Math.min(N - 1, v));
+let lastTick = performance.now(), clock = 0;
+
+function frame(now) {
+  const dt = (now - lastTick) / 1000;
+  lastTick = now;
+  clock += dt;
+  pos += (target - pos) * (reducedMotion ? 1 : 0.12);
+  const offset = viewport.clientWidth / 2 - (pos * step() + clipW() / 2);
+  track.style.transform = `translateX(${offset}px)`;
+  ruler.style.transform = `translateX(${offset}px)`;
+  playheadTc.textContent = `00:${pad2(Math.max(0, (pos * step() + clipW() / 2) / 50))}`;
+  document.getElementById("hud-tc").textContent = timecode(clock + pos * 12);
+  setActive(clamp(Math.round(pos)));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Scroll con la rueda: mueve la línea de tiempo y se acomoda en el clip más cercano
+let snapTimer;
 window.addEventListener("wheel", (e) => {
   if (current !== "/") return;
-  target += (e.deltaY + e.deltaX) * 0.0025;
-}, { passive: true });
+  const fits = document.documentElement.scrollHeight <= window.innerHeight + 4;
+  if (!fits && !viewport.contains(e.target)) return;
+  e.preventDefault();
+  target = clamp(target + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.004);
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => (target = Math.round(target)), 140);
+}, { passive: false });
 
-let touchY = null;
-window.addEventListener("touchstart", (e) => { touchY = e.touches[0].clientY; }, { passive: true });
-window.addEventListener("touchmove", (e) => {
-  if (current !== "/" || touchY === null) return;
-  const y = e.touches[0].clientY;
-  target += (touchY - y) * 0.01;
-  touchY = y;
-}, { passive: true });
-window.addEventListener("keydown", (e) => {
-  if (current !== "/") return;
-  if (e.key === "ArrowDown" || e.key === "ArrowRight") target += 1;
-  if (e.key === "ArrowUp" || e.key === "ArrowLeft") target -= 1;
+// Arrastrar la línea de tiempo (mouse o dedo)
+let dragX = null, dragMoved = false;
+viewport.style.touchAction = "pan-y";
+viewport.addEventListener("pointerdown", (e) => {
+  dragX = e.clientX; dragMoved = false;
+  viewport.classList.add("dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  if (dragX === null) return;
+  const dx = e.clientX - dragX;
+  if (Math.abs(dx) > 3) dragMoved = true;
+  target = clamp(target - dx / step());
+  dragX = e.clientX;
+});
+window.addEventListener("pointerup", () => {
+  if (dragX === null) return;
+  dragX = null;
+  viewport.classList.remove("dragging");
+  target = Math.round(target);
+  setTimeout(() => (dragMoved = false), 0);
 });
 
+window.addEventListener("keydown", (e) => {
+  if (current !== "/") return;
+  if (e.key === "ArrowRight") target = clamp(Math.round(target) + 1);
+  if (e.key === "ArrowLeft") target = clamp(Math.round(target) - 1);
+  if (e.key === "Enter" && document.activeElement === document.body) location.hash = `#/p/${projects[active].id}`;
+});
+
+monitor.addEventListener("mouseenter", () => showTag("▶ Abrir"));
+monitor.addEventListener("mouseleave", hideTag);
+
 // ------------------------------------------------------------
-//  INDEX: lista con vista previa
+//  LISTA DE TOMAS
 // ------------------------------------------------------------
-const rows = document.getElementById("index-rows");
-const indexPreview = document.querySelector(".index-preview");
-const indexImg = indexPreview.querySelector("img");
-[...projects]
-  .sort((a, b) => b.year.localeCompare(a.year))
-  .forEach((p) => {
-    const a = document.createElement("a");
-    a.className = "index-row";
-    a.href = `#/p/${p.id}`;
-    a.innerHTML = `<span>${p.year}</span><span>${p.title}</span><span>${categoryOf(p)}</span>`;
-    a.addEventListener("mouseenter", () => { indexImg.src = p.cover; indexPreview.classList.add("on"); });
-    a.addEventListener("mouseleave", () => indexPreview.classList.remove("on"));
-    rows.appendChild(a);
-  });
+const rows = document.getElementById("shot-rows");
+const previewImg = shotPreview.querySelector("img");
+projects.forEach((p, i) => {
+  const a = document.createElement("a");
+  a.className = "shot";
+  a.href = `#/p/${p.id}`;
+  a.innerHTML = `
+    <span class="mono">${pad2(i + 1)}</span>
+    <span>${p.title}</span>
+    <span class="mono">${p.tags.join(" / ")}</span>
+    <span class="mono">${trackOf(p)} · ${p.section || "Producto"}</span>
+    <span class="mono">${p.year}</span>`;
+  a.addEventListener("mouseenter", () => { previewImg.src = p.cover; shotPreview.classList.add("on"); });
+  a.addEventListener("mouseleave", () => shotPreview.classList.remove("on"));
+  rows.appendChild(a);
+});
 
 // ------------------------------------------------------------
 //  PROYECTO
@@ -141,22 +218,27 @@ function renderProject(id) {
   const i = projects.findIndex((p) => p.id === id);
   if (i < 0) return false;
   const p = projects[i];
-  const next = projects[(i + 1) % projects.length];
-  document.getElementById("project-title").textContent = p.title;
-  document.getElementById("project-summary").textContent = p.summary;
-  document.getElementById("project-year").textContent = p.year;
-  document.getElementById("project-cat").textContent = categoryOf(p);
-  document.getElementById("project-behance").href = p.behance;
-  // Una sola imagen (o la primera de un número impar) ocupa todo el ancho
-  document.getElementById("project-images").innerHTML = p.images
-    .map((src, k) => {
-      const full = p.images.length === 1 || (p.images.length % 2 === 1 && k === 0);
-      return `<img src="${src}" alt="${p.title}" loading="lazy" class="${full ? "full" : ""}" />`;
-    })
+  const next = projects[(i + 1) % N];
+  const $ = (x) => document.getElementById(x);
+  $("project-kicker").textContent = `// ${sceneOf(i)} · ${trackOf(p)} ${p.section || "Producto"}`;
+  $("project-title").textContent = p.title;
+  $("cl-title").textContent = p.title;
+  $("cl-scene").textContent = pad2(i + 1);
+  $("cl-year").textContent = p.year;
+  $("cl-role").textContent = p.role || p.tags[0];
+  $("cl-tools").textContent = p.tools || "";
+  $("cl-tools-wrap").hidden = !p.tools;
+  $("project-summary").textContent = p.summary;
+  $("project-behance").href = p.behance;
+  const imgs = $("project-images");
+  imgs.className = `project-images${p.images.length > 2 ? " two" : ""}`;
+  imgs.innerHTML = p.images
+    .map((src, k) => `<img src="${src}" alt="${p.title}" loading="lazy" class="${p.images.length % 2 === 1 && k === 0 ? "full" : ""}" />`)
     .join("");
-  document.getElementById("next-title").textContent = next.title;
-  document.getElementById("next-project").href = `#/p/${next.id}`;
+  $("next-title").textContent = `${next.title} →`;
+  $("next-project").href = `#/p/${next.id}`;
   document.title = `${p.title} · Camila Álvarez Vásquez`;
+  target = pos = i; // al volver, la línea de tiempo queda en este proyecto
   return true;
 }
 
@@ -174,24 +256,26 @@ document.addEventListener("click", (e) => { if (!contactPanel.contains(e.target)
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleContact(false); });
 
 // ------------------------------------------------------------
-//  Navegación entre vistas (#/, #/index, #/p/nombre, #/sobre-mi)
+//  Navegación entre vistas, con "corte" de cine
 // ------------------------------------------------------------
-let current = "/";
+const cut = document.querySelector(".cut");
+let current = null;
 function route() {
-  let path = location.hash.replace(/^#/, "") || "/";
+  const path = location.hash.replace(/^#/, "") || "/";
   let view = path;
-  if (path.startsWith("/p/")) {
-    view = renderProject(path.slice(3)) ? "/p" : "/";
-  } else {
-    document.title = "Camila Álvarez Vásquez · Product Designer";
-  }
+  if (path.startsWith("/p/")) view = renderProject(path.slice(3)) ? "/p" : "/";
+  if (view !== "/p") document.title = "Camila Álvarez Vásquez · Product Designer";
   if (!document.querySelector(`[data-view="${view}"]`)) view = "/";
+
+  if (current !== null && !reducedMotion) {
+    cut.classList.remove("on"); void cut.offsetWidth; cut.classList.add("on");
+  }
   current = view;
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.dataset.view === view));
-  document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === view));
-  document.querySelector(".switch").style.display = view === "/" || view === "/index" ? "" : "none";
-  hideLabel();
-  indexPreview.classList.remove("on");
+  document.body.classList.toggle("dark", view === "/sobre-mi");
+  document.querySelectorAll(".pills [data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === view));
+  hideTag();
+  shotPreview.classList.remove("on");
   toggleContact(false);
   window.scrollTo(0, 0);
 }

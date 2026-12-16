@@ -4,32 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Camila Álvarez Vásquez · Product Designer</title>
-  <meta name="description" content="Portfolio de Camila Álvarez Vásquez, Product Designer (UX/UI) con base en Argentina." />
+  <meta name="description" content="Portfolio de Camila Álvarez Vásquez, Product Designer (UX/UI) con base en Argentina. Diseño de producto con mirada de cine." />
   <meta property="og:title" content="Camila Álvarez Vásquez · Product Designer" />
-  <meta property="og:description" content="UX/UI, producto digital y motion." />
+  <meta property="og:description" content="Diseño de producto con mirada de cine." />
   <meta property="og:image" content="https://mir-s3-cdn-cf.behance.net/projects/max_808_webp/19cf30157383467.Y3JvcCwxMDc0LDg0MCwxNDYsMTA.png" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23111'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%23ff3b1f'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="is-loading">
 
-  <!-- Pantalla de carga con porcentaje -->
-  <div class="loader" aria-hidden="true"><span id="loader-num">0%</span></div>
+  <!-- ========== CARGA: timecode que corre ========== -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader-box">
+      <span class="rec"><i></i>REC</span>
+      <span class="loader-tc" id="loader-tc">00:00:00:00</span>
+      <span class="loader-bar"><i id="loader-bar"></i></span>
+      <span class="loader-sub">Cargando rollo · Camila Álvarez Vásquez</span>
+    </div>
+  </div>
 
-  <!-- ========== NAVEGACIÓN (baldosas de vidrio) ========== -->
+  <!-- Destello de corte entre vistas -->
+  <div class="cut" aria-hidden="true"></div>
+
+  <!-- ========== NAVEGACIÓN ========== -->
   <header class="nav">
-    <a href="#/" class="tile tile-main" data-route="/">
-      <span class="tile-name">Camila Álvarez<sup>®</sup></span><span class="tile-sub">Proyectos</span>
+    <a href="#/" class="pill pill-brand" data-route="/">
+      <i class="dot"></i>Camila Álvarez Vásquez
     </a>
-    <a href="#/sobre-mi" class="tile" data-route="/sobre-mi">Sobre mí</a>
-    <button class="tile" id="contact-btn" aria-expanded="false" aria-controls="contact-panel">Contacto</button>
+    <nav class="pills">
+      <a href="#/" class="pill" data-route="/">Trabajo</a>
+      <a href="#/index" class="pill" data-route="/index">Lista</a>
+      <a href="#/sobre-mi" class="pill" data-route="/sobre-mi">Créditos</a>
+      <button class="pill" id="contact-btn" aria-expanded="false" aria-controls="contact-panel">Contacto</button>
+    </nav>
   </header>
 
-  <!-- Panel de contacto -->
-  <div class="contact-panel glass" id="contact-panel" hidden>
+  <div class="contact-panel" id="contact-panel" hidden>
+    <p class="mono muted">// Contacto</p>
     <p>¿Tienes un proyecto en mente? Escríbeme.</p>
     <ul>
       <li><a href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
@@ -41,69 +55,116 @@
   </div>
 
   <main>
-    <!-- ========== VISTA: OVERVIEW (pila 3D) ========== -->
-    <section class="view view-overview" data-view="/">
-      <div class="stage" id="stage"></div>
-      <p class="hint">Scroll para recorrer · clic para abrir</p>
-    </section>
+    <!-- ========== TRABAJO: monitor + línea de tiempo ========== -->
+    <section class="view view-editor" data-view="/">
+      <div class="editor">
+        <!-- Monitor de programa -->
+        <a class="monitor" id="monitor" href="#/">
+          <div class="monitor-frame">
+            <img class="monitor-img a" alt="" />
+            <img class="monitor-img b" alt="" />
+            <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+            <span class="safe"></span>
+            <div class="hud hud-top">
+              <span class="rec"><i></i>REC</span>
+              <span id="hud-scene">ESC 01</span>
+              <span id="hud-tc">00:00:00:00</span>
+            </div>
+            <div class="hud hud-bottom">
+              <span id="hud-section">V1 · PRODUCTO</span>
+              <span class="hud-open">Abrir proyecto ↵</span>
+            </div>
+          </div>
+        </a>
 
-    <!-- ========== VISTA: INDEX (lista) ========== -->
-    <section class="view view-index" data-view="/index">
-      <div class="index-table">
-        <div class="index-row index-head"><span>Año</span><span>Proyecto</span><span>Categoría</span></div>
-        <div id="index-rows"></div>
-      </div>
-      <div class="index-preview"><img alt="" /></div>
-    </section>
-
-    <!-- ========== VISTA: PROYECTO ========== -->
-    <section class="view view-project" data-view="/p">
-      <div class="project-head">
-        <h1 id="project-title"></h1>
-        <div class="project-text">
-          <p id="project-summary"></p>
-          <dl>
-            <dt>Año</dt><dd id="project-year"></dd>
-            <dt>Categoría</dt><dd id="project-cat"></dd>
+        <!-- Ficha del clip activo -->
+        <aside class="slate">
+          <p class="mono muted">// Clip activo</p>
+          <h1 class="slate-title" id="slate-title"></h1>
+          <p class="slate-summary" id="slate-summary"></p>
+          <dl class="slate-data mono">
+            <dt>Año</dt><dd id="slate-year"></dd>
+            <dt>Tipo</dt><dd id="slate-tags"></dd>
           </dl>
-          <a id="project-behance" target="_blank" rel="noopener">Ver en Behance ↗</a>
-        </div>
+          <a class="btn" id="slate-open" href="#/">Ver proyecto →</a>
+        </aside>
       </div>
+
+      <!-- Línea de tiempo -->
+      <div class="timeline" id="timeline">
+        <div class="tl-labels mono">
+          <span>V1 Producto</span>
+          <span>V2 Playground</span>
+        </div>
+        <div class="tl-viewport" id="tl-viewport">
+          <div class="tl-ruler" id="tl-ruler"></div>
+          <div class="tl-track" id="tl-track"></div>
+          <div class="playhead"><span class="mono" id="playhead-tc">00:00</span></div>
+        </div>
+        <p class="tl-hint mono muted">Scroll, arrastra o usa ← → para editar · Enter para abrir</p>
+      </div>
+    </section>
+
+    <!-- ========== LISTA (shot list) ========== -->
+    <section class="view view-index" data-view="/index">
+      <header class="page-head">
+        <p class="mono muted">// Lista de tomas</p>
+        <h1 class="page-title">Todo el trabajo</h1>
+      </header>
+      <div class="shotlist" role="table">
+        <div class="shot shot-head mono" role="row">
+          <span>Esc</span><span>Proyecto</span><span>Categoría</span><span>Pista</span><span>Año</span>
+        </div>
+        <div id="shot-rows"></div>
+      </div>
+      <div class="shot-preview"><img alt="" /><span class="crop tl"></span><span class="crop br"></span></div>
+    </section>
+
+    <!-- ========== PROYECTO ========== -->
+    <section class="view view-project" data-view="/p">
+      <header class="project-head">
+        <p class="mono muted" id="project-kicker"></p>
+        <h1 class="page-title" id="project-title"></h1>
+        <div class="clapper mono">
+          <div><span>Proyecto</span><b id="cl-title"></b></div>
+          <div><span>Escena</span><b id="cl-scene"></b></div>
+          <div><span>Año</span><b id="cl-year"></b></div>
+          <div><span>Rol</span><b id="cl-role"></b></div>
+          <div id="cl-tools-wrap"><span>Herramientas</span><b id="cl-tools"></b></div>
+        </div>
+        <p class="project-summary" id="project-summary"></p>
+        <a class="btn" id="project-behance" target="_blank" rel="noopener">Ver en Behance ↗</a>
+      </header>
       <div class="project-images" id="project-images"></div>
-      <a class="next-project" id="next-project" href="#/">
-        <span class="next-label">Siguiente proyecto</span>
+      <a class="next" id="next-project" href="#/">
+        <span class="mono muted">// Próxima escena</span>
         <span class="next-title" id="next-title"></span>
       </a>
     </section>
 
-    <!-- ========== VISTA: SOBRE MÍ ========== -->
-    <section class="view view-about" data-view="/sobre-mi">
-      <div class="about-grid">
-        <h1>Sobre mí</h1>
-        <div class="about-text">
-          <p>Soy Camila Álvarez Vásquez, diseñadora UX/UI con base en Argentina. Vengo del diseño gráfico y de los estudios de cine, y eso se nota en cómo trabajo: me importa la historia que cuenta cada producto, el ritmo y el detalle.</p>
-          <p>Diseño desde la investigación hasta el prototipo final: flujos, arquitectura de información, sistemas de diseño e interfaces para mobile y web. Cuando el proyecto lo pide, también animo.</p>
-        </div>
-        <dl class="about-list">
-          <dt>Hago</dt>
-          <dd>UX Research<br />UI Design<br />Prototipado<br />Design Systems<br />Motion<br />Branding</dd>
-          <dt>Herramientas</dt>
-          <dd>Figma<br />Illustrator<br />After Effects<br />Adobe XD<br />Sketch<br />Lottie</dd>
-          <dt>En la web</dt>
-          <dd><a href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">LinkedIn ↗</a><br /><a href="https://www.behance.net/andreacam" target="_blank" rel="noopener">Behance ↗</a></dd>
+    <!-- ========== CRÉDITOS (sobre mí) ========== -->
+    <section class="view view-credits" data-view="/sobre-mi">
+      <div class="credits">
+        <p class="mono muted center">// Créditos</p>
+        <h1 class="credits-name">Camila<br />Álvarez Vásquez</h1>
+        <p class="credits-intro">Diseñadora UX/UI con base en Argentina. Vengo del diseño gráfico y de los estudios de cine, y eso se nota en cómo trabajo: me importa la historia que cuenta cada producto, su ritmo y sus detalles.</p>
+
+        <dl class="roll">
+          <dt>Dirección de producto</dt><dd>Camila Álvarez Vásquez</dd>
+          <dt>Investigación</dt><dd>UX Research · Arquitectura de información</dd>
+          <dt>Diseño</dt><dd>UI Design · Design Systems · Prototipado</dd>
+          <dt>Movimiento</dt><dd>Motion · Lottie · Branding</dd>
+          <dt>Equipo técnico</dt><dd>Figma · Illustrator · After Effects · Adobe XD · Sketch</dd>
+          <dt>Formación</dt><dd>Diseño gráfico · Estudios de cine</dd>
+          <dt>Locación</dt><dd>Argentina</dd>
         </dl>
+
+        <p class="credits-end">Fin<br /><a href="#/" class="btn">Volver al trabajo</a></p>
       </div>
     </section>
   </main>
 
-  <!-- Selector Overview / Index -->
-  <nav class="switch glass" aria-label="Modo de vista">
-    <a href="#/" data-route="/">Overview</a>
-    <a href="#/index" data-route="/index">Index</a>
-  </nav>
-
-  <!-- Etiqueta que sigue al mouse -->
-  <div class="cursor-label" aria-hidden="true"></div>
+  <div class="cursor-tag mono" aria-hidden="true"></div>
 
   <script src="js/projects.js"></script>
   <script src="js/main.js"></script>
