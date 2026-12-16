@@ -4,127 +4,106 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Camila Álvarez Vásquez · Product Designer</title>
-  <meta name="description" content="Portfolio de Camila Álvarez Vásquez, Product Designer (UX/UI) con base en Argentina. Diseño gráfico, cine y motion." />
+  <meta name="description" content="Portfolio de Camila Álvarez Vásquez, Product Designer (UX/UI) con base en Argentina." />
   <meta property="og:title" content="Camila Álvarez Vásquez · Product Designer" />
   <meta property="og:description" content="UX/UI, producto digital y motion." />
   <meta property="og:image" content="https://mir-s3-cdn-cf.behance.net/projects/max_808_webp/19cf30157383467.Y3JvcCwxMDc0LDg0MCwxNDYsMTA.png" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23FF5B3A'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23111'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="blob" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"><span class="cursor-label">Ver</span></div>
+<body class="is-loading">
 
-  <!-- ========== NAVEGACIÓN ========== -->
+  <!-- Pantalla de carga con porcentaje -->
+  <div class="loader" aria-hidden="true"><span id="loader-num">0%</span></div>
+
+  <!-- ========== NAVEGACIÓN (baldosas de vidrio) ========== -->
   <header class="nav">
-    <a href="#top" class="nav-logo">Camila<span>.</span></a>
-    <nav class="nav-links">
-      <a href="#trabajo">Trabajo</a>
-      <a href="#sobre-mi">Sobre mí</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-    <span class="nav-status"><i></i>Disponible para proyectos</span>
+    <a href="#/" class="tile tile-main" data-route="/">
+      <span class="tile-name">Camila Álvarez<sup>®</sup></span><span class="tile-sub">Proyectos</span>
+    </a>
+    <a href="#/sobre-mi" class="tile" data-route="/sobre-mi">Sobre mí</a>
+    <button class="tile" id="contact-btn" aria-expanded="false" aria-controls="contact-panel">Contacto</button>
   </header>
 
-  <main id="top">
-    <!-- ========== PORTADA ========== -->
-    <section class="hero">
-      <p class="hero-kicker reveal">Product Designer · UX/UI · Argentina</p>
-      <h1 class="hero-title">
-        <span class="line reveal">Diseño productos</span>
-        <span class="line reveal">que se sienten</span>
-        <span class="line reveal"><em class="rotator" aria-live="polite">simples.</em></span>
-      </h1>
-      <div class="hero-bottom reveal">
-        <p>Hola, soy <strong>Camila Álvarez Vásquez</strong>. Vengo del diseño gráfico y del cine, y hoy diseño experiencias digitales que cuentan una historia.</p>
-        <a href="#trabajo" class="hero-scroll" aria-label="Ir a trabajos">
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 4v16m0 0l-6-6m6 6l6-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        </a>
-      </div>
+  <!-- Panel de contacto -->
+  <div class="contact-panel glass" id="contact-panel" hidden>
+    <p>¿Tienes un proyecto en mente? Escríbeme.</p>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+      <li><a href="https://www.behance.net/andreacam" target="_blank" rel="noopener">Behance ↗</a></li>
+      <!-- Para agregar tu email, quita los comentarios y cambia la dirección:
+      <li><a href="mailto:tu@email.com">tu@email.com</a></li>
+      -->
+    </ul>
+  </div>
+
+  <main>
+    <!-- ========== VISTA: OVERVIEW (pila 3D) ========== -->
+    <section class="view view-overview" data-view="/">
+      <div class="stage" id="stage"></div>
+      <p class="hint">Scroll para recorrer · clic para abrir</p>
     </section>
 
-    <!-- ========== CINTA ========== -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>UX/UI</span><b>✺</b><span>Product Design</span><b>✺</b><span>Motion</span><b>✺</b><span>Branding</span><b>✺</b><span>Prototipado</span><b>✺</b><span>Research</span><b>✺</b>
-        <span>UX/UI</span><b>✺</b><span>Product Design</span><b>✺</b><span>Motion</span><b>✺</b><span>Branding</span><b>✺</b><span>Prototipado</span><b>✺</b><span>Research</span><b>✺</b>
+    <!-- ========== VISTA: INDEX (lista) ========== -->
+    <section class="view view-index" data-view="/index">
+      <div class="index-table">
+        <div class="index-row index-head"><span>Año</span><span>Proyecto</span><span>Categoría</span></div>
+        <div id="index-rows"></div>
       </div>
-    </div>
-
-    <!-- ========== TRABAJOS ========== -->
-    <section id="trabajo" class="work">
-      <div class="section-head reveal">
-        <h2>Trabajos <sup class="count"></sup></h2>
-        <p>Una selección de proyectos de producto, interfaz y motion. Toca uno para verlo completo.</p>
-      </div>
-      <ol class="work-list" id="work-list"></ol>
-      <div class="work-preview" aria-hidden="true"><img alt="" /></div>
+      <div class="index-preview"><img alt="" /></div>
     </section>
 
-    <!-- ========== SOBRE MÍ ========== -->
-    <section id="sobre-mi" class="about">
-      <h2 class="about-title reveal">Sobre <em>mí</em></h2>
-      <div class="about-grid">
-        <div class="about-text reveal">
-          <p class="big">Soy diseñadora UX/UI con base en diseño gráfico y estudios de cine. Me gusta entender a las personas, ordenar lo complejo y darle a cada producto un poco de movimiento y personalidad.</p>
-          <p>Trabajo desde la investigación hasta el prototipo final: flujos, arquitectura de información, sistemas de diseño e interfaces para mobile y web. Cuando el proyecto lo pide, también animo.</p>
-        </div>
-        <div class="about-side reveal">
-          <h3>Hago</h3>
-          <ul class="chips">
-            <li>UX Research</li><li>UI Design</li><li>Prototipado</li><li>Design Systems</li><li>Motion</li><li>Branding</li>
-          </ul>
-          <h3>Herramientas</h3>
-          <ul class="chips">
-            <li>Figma</li><li>Illustrator</li><li>After Effects</li><li>Adobe XD</li><li>Sketch</li><li>Lottie</li>
-          </ul>
+    <!-- ========== VISTA: PROYECTO ========== -->
+    <section class="view view-project" data-view="/p">
+      <div class="project-head">
+        <h1 id="project-title"></h1>
+        <div class="project-text">
+          <p id="project-summary"></p>
+          <dl>
+            <dt>Año</dt><dd id="project-year"></dd>
+            <dt>Categoría</dt><dd id="project-cat"></dd>
+          </dl>
+          <a id="project-behance" target="_blank" rel="noopener">Ver en Behance ↗</a>
         </div>
       </div>
-    </section>
-
-    <!-- ========== CONTACTO ========== -->
-    <section id="contacto" class="contact">
-      <p class="contact-kicker reveal">¿Tienes un proyecto en mente?</p>
-      <a class="contact-big reveal" href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">
-        Hablemos <span class="arrow">↗</span>
+      <div class="project-images" id="project-images"></div>
+      <a class="next-project" id="next-project" href="#/">
+        <span class="next-label">Siguiente proyecto</span>
+        <span class="next-title" id="next-title"></span>
       </a>
-      <ul class="contact-links reveal">
-        <li><a href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://www.behance.net/andreacam" target="_blank" rel="noopener">Behance</a></li>
-        <!-- Para agregar tu email, quita los comentarios y cambia la dirección:
-        <li><a href="mailto:tu@email.com">Email</a></li>
-        -->
-      </ul>
+    </section>
+
+    <!-- ========== VISTA: SOBRE MÍ ========== -->
+    <section class="view view-about" data-view="/sobre-mi">
+      <div class="about-grid">
+        <h1>Sobre mí</h1>
+        <div class="about-text">
+          <p>Soy Camila Álvarez Vásquez, diseñadora UX/UI con base en Argentina. Vengo del diseño gráfico y de los estudios de cine, y eso se nota en cómo trabajo: me importa la historia que cuenta cada producto, el ritmo y el detalle.</p>
+          <p>Diseño desde la investigación hasta el prototipo final: flujos, arquitectura de información, sistemas de diseño e interfaces para mobile y web. Cuando el proyecto lo pide, también animo.</p>
+        </div>
+        <dl class="about-list">
+          <dt>Hago</dt>
+          <dd>UX Research<br />UI Design<br />Prototipado<br />Design Systems<br />Motion<br />Branding</dd>
+          <dt>Herramientas</dt>
+          <dd>Figma<br />Illustrator<br />After Effects<br />Adobe XD<br />Sketch<br />Lottie</dd>
+          <dt>En la web</dt>
+          <dd><a href="https://www.linkedin.com/in/camilavsq/" target="_blank" rel="noopener">LinkedIn ↗</a><br /><a href="https://www.behance.net/andreacam" target="_blank" rel="noopener">Behance ↗</a></dd>
+        </dl>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>© <span id="year"></span> Camila Álvarez Vásquez</span>
-    <span class="clock">Argentina · <span id="clock"></span></span>
-    <a href="#top">Volver arriba ↑</a>
-  </footer>
+  <!-- Selector Overview / Index -->
+  <nav class="switch glass" aria-label="Modo de vista">
+    <a href="#/" data-route="/">Overview</a>
+    <a href="#/index" data-route="/index">Index</a>
+  </nav>
 
-  <!-- ========== VISOR DE PROYECTO ========== -->
-  <div class="case" id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" hidden>
-    <div class="case-inner">
-      <button class="case-close" aria-label="Cerrar">✕</button>
-      <header class="case-head">
-        <p class="case-meta"></p>
-        <h2 id="case-title"></h2>
-        <p class="case-summary"></p>
-        <a class="case-link" target="_blank" rel="noopener">Ver en Behance ↗</a>
-      </header>
-      <div class="case-images"></div>
-      <nav class="case-nav">
-        <button class="case-prev">← Anterior</button>
-        <button class="case-next">Siguiente →</button>
-      </nav>
-    </div>
-  </div>
+  <!-- Etiqueta que sigue al mouse -->
+  <div class="cursor-label" aria-hidden="true"></div>
 
   <script src="js/projects.js"></script>
   <script src="js/main.js"></script>
